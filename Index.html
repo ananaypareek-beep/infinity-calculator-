@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>InfinityCalc Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+.scientific button:hover{
+background:#242424;
+}
+
+.num:hover{
+background:#353535;
+}
+
+.operator:hover{
+filter:brightness(1.1);
+}
+
+.top-btn:hover{
+filter:brightness(1.1);
+}
+
+.display{
+letter-spacing:1px;
+}
+
+.logo{
+background:linear-gradient(90deg,#ffffff,#ff9500);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+radial-gradient(circle at top left,#202020,#050505 60%);
+overflow:hidden;
+padding:20px;
+}
+
+/* Background Glow */
+
+body::before{
+content:'';
+position:absolute;
+width:400px;
+height:400px;
+background:#ff9500;
+filter:blur(180px);
+opacity:.15;
+top:-100px;
+left:-100px;
+pointer-events:none;
+}
+
+body::after{
+content:'';
+position:absolute;
+width:400px;
+height:400px;
+background:#00bfff;
+filter:blur(180px);
+opacity:.12;
+bottom:-100px;
+right:-100px;
+pointer-events:none;
+}
+
+/* Main Calculator */
+
+.calculator{
+width:100%;
+max-width:430px;
+background:rgba(20,20,20,.9);
+backdrop-filter:blur(30px);
+border-radius:45px;
+padding:22px;
+box-shadow:
+0 25px 80px rgba(0,0,0,.7),
+inset 0 1px 1px rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.08);
+position:relative;
+z-index:2;
+}
+
+/* Header */
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+.logo{
+font-size:22px;
+font-weight:700;
+color:white;
+}
+
+.version{
+font-size:12px;
+color:#8a8a8a;
+}
+
+/* Display */
+
+.display-area{
+height:180px;
+border-radius:30px;
+background:
+linear-gradient(
+180deg,
+rgba(255,255,255,.04),
+rgba(255,255,255,.01)
+);
+padding:20px;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.history{
+text-align:right;
+color:#8f8f8f;
+font-size:16px;
+min-height:25px;
+word-break:break-all;
+}
+
+.display{
+width:100%;
+background:none;
+border:none;
+outline:none;
+color:white;
+text-align:right;
+font-size:48px;
+font-weight:600;
+margin-top:8px;
+}
+
+/* Button Grid */
+
+.buttons{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:12px;
+}
+
+/* Base Button */
+
+button{
+height:78px;
+border:none;
+border-radius:50%;
+cursor:pointer;
+font-size:28px;
+font-weight:500;
+transition:.18s;
+user-select:none;
+}
+
+/* Hover */
+
+button:hover{
+transform:translateY(-2px);
+}
+
+/* Click */
+
+button:active{
+transform:scale(.94);
+}
+
+/* Number Buttons */
+
+.num{
+background:#2a2a2a;
+color:white;
+box-shadow:
+inset 0 1px 2px rgba(255,255,255,.05),
+0 4px 10px rgba(0,0,0,.3);
+}
+
+/* Top Buttons */
+
+.top-btn{
+background:#a5a5a5;
+color:black;
+font-weight:600;
+}
+
+/* Operators */
+
+.operator{
+background:#ff9500;
+color:white;
+font-weight:600;
+}
+
+/* Equal */
+
+.equal{
+background:#ff9500;
+color:white;
+}
+
+/* Zero Button */
+
+.zero{
+grid-column:span 2;
+border-radius:45px;
+text-align:left;
+padding-left:32px;
+}
+
+/* Scientific Panel */
+
+.scientific{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:10px;
+margin-bottom:15px;
+}
+
+.scientific button{
+height:55px;
+border-radius:18px;
+font-size:16px;
+background:#171717;
+color:#f0f0f0;
+}
+
+/* History Drawer */
+
+.history-panel{
+margin-top:15px;
+background:#111;
+border-radius:20px;
+max-height:120px;
+overflow-y:auto;
+padding:10px;
+}
+
+.history-panel h3{
+color:white;
+font-size:14px;
+margin-bottom:8px;
+}
+
+.history-list{
+color:#bdbdbd;
+font-size:13px;
+}
+
+/* Scrollbar */
+
+.history-panel::-webkit-scrollbar{
+width:5px;
+}
+
+.history-panel::-webkit-scrollbar-thumb{
+background:#444;
+border-radius:20px;
+}
+
+/* Animation */
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.calculator{
+animation:fadeIn .8s ease;
+}
+
+/* Responsive */
+
+@media(max-width:480px){
+
+.calculator{
+padding:16px;
+}
+
+.display{
+font-size:40px;
+}
+
+button{
+height:70px;
+font-size:24px;
+}
+
+}
+.copy-toast{
+position:fixed;
+top:25px;
+left:50%;
+transform:translateX(-50%);
+background:#111;
+color:white;
+padding:12px 20px;
+border-radius:20px;
+font-size:14px;
+z-index:9999;
+animation:fadeIn .25s ease;
+}
+
+.top button{
+background:#222;
+border:none;
+color:white;
+padding:8px 12px;
+border-radius:12px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<div class="top">
+<div class="logo">∞ InfinityCalc</div>
+<div class="version">PRO</div>
+</div>
+
+<div class="display-area">
+<div class="history" id="history"></div>
+<input type="text" id="display" class="display" readonly>
+</div>
+
+<!-- Scientific buttons will come in PART 2 -->
+
+<div class="scientific">
+
+<button onclick="appendValue('sin(')">sin</button>
+
+<button onclick="appendValue('cos(')">cos</button>
+
+<button onclick="appendValue('tan(')">tan</button>
+
+<button onclick="appendValue('log(')">log</button>
+
+<button onclick="appendValue('sqrt(')">√</button>
+
+<button onclick="appendValue('(')">(</button>
+
+<button onclick="appendValue(')')">)</button>
+
+<button onclick="appendValue('**2')">x²</button>
+
+<button onclick="appendValue('**3')">x³</button>
+
+<button onclick="appendValue('Math.PI')">π</button>
+
+</div>
+
+<!-- Calculator buttons will come in PART 2 -->
+
+<div class="buttons">
+
+<button class="top-btn" onclick="clearDisplay()">AC</button>
+
+<button class="top-btn" onclick="deleteLast()">DEL</button>
+
+<button class="top-btn" onclick="appendValue('%')">%</button>
+
+<button class="operator" onclick="appendValue('/')">÷</button>
+
+
+<button class="num" onclick="appendValue('7')">7</button>
+
+<button class="num" onclick="appendValue('8')">8</button>
+
+<button class="num" onclick="appendValue('9')">9</button>
+
+<button class="operator" onclick="appendValue('*')">×</button>
+
+
+<button class="num" onclick="appendValue('4')">4</button>
+
+<button class="num" onclick="appendValue('5')">5</button>
+
+<button class="num" onclick="appendValue('6')">6</button>
+
+<button class="operator" onclick="appendValue('-')">−</button>
+
+
+<button class="num" onclick="appendValue('1')">1</button>
+
+<button class="num" onclick="appendValue('2')">2</button>
+
+<button class="num" onclick="appendValue('3')">3</button>
+
+<button class="operator" onclick="appendValue('+')">+</button>
+
+
+<button class="num zero" onclick="appendValue('0')">0</button>
+
+<button class="num" onclick="appendValue('.')">.</button>
+
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<div class="history-panel">
+
+<h3>History</h3>
+
+<div class="history-list" id="historyList">
+
+No calculations yet
+
+</div>
+
+</div>
+
+</div>
+
+<!-- JavaScript will come in PART 3 -->
+<script>
+
+const display = document.getElementById("display");
+const historyBox = document.getElementById("history");
+const historyList = document.getElementById("historyList");
+
+let calculationHistory = [];
+
+/* Add Values */
+
+function appendValue(value){
+
+if(display.value === "Error"){
+display.value = "";
+}
+
+display.value += value;
+
+}
+
+/* Clear */
+
+function clearDisplay(){
+
+display.value = "";
+historyBox.innerHTML = "";
+
+}
+function deleteLast(){
+    display.value = display.value.slice(0, -1);
+}
+
+/* Toggle + / - */
+
+function toggleSign(){
+
+if(display.value === "") return;
+
+if(display.value.startsWith("-")){
+display.value = display.value.substring(1);
+}else{
+display.value = "-" + display.value;
+}
+
+}
+
+/* Scientific Functions */
+
+function prepareExpression(exp){
+
+exp = exp.replace(/sin\(/g,"Math.sin(");
+exp = exp.replace(/cos\(/g,"Math.cos(");
+exp = exp.replace(/tan\(/g,"Math.tan(");
+
+exp = exp.replace(/log\(/g,"Math.log10(");
+
+exp = exp.replace(/sqrt\(/g,"Math.sqrt(");
+
+return exp;
+
+}
+
+/* Big Integer Addition */
+
+function bigAdd(a,b){
+return (BigInt(a)+BigInt(b)).toString();
+}
+
+/* Big Integer Subtraction */
+
+function bigSub(a,b){
+return (BigInt(a)-BigInt(b)).toString();
+}
+
+/* Big Integer Multiplication */
+
+function bigMul(a,b){
+return (BigInt(a)*BigInt(b)).toString();
+}
+
+/* Big Integer Division */
+
+function bigDiv(a,b){
+return (BigInt(a)/BigInt(b)).toString();
+}
+
+/* Save History */
+
+function saveHistory(expression,result){
+
+calculationHistory.unshift(
+`${expression} = ${result}`
+);
+
+if(calculationHistory.length > 20){
+calculationHistory.pop();
+}
+
+renderHistory();
+
+}
+
+/* Render History */
+
+function renderHistory(){
+
+if(calculationHistory.length===0){
+
+historyList.innerHTML =
+"No calculations yet";
+
+return;
+
+}
+
+historyList.innerHTML =
+calculationHistory.join("<br><br>");
+
+}
+
+/* Main Calculate */
+
+function calculate(){
+
+try{
+
+let expression = display.value;
+
+if(expression.trim()===""){
+return;
+}
+
+historyBox.innerHTML = expression;
+
+let prepared =
+prepareExpression(expression);
+
+let result =
+Function(
+'"use strict";return (' +
+prepared +
+')'
+)();
+
+if(typeof result === "number"){
+
+if(!isFinite(result)){
+display.value = "Error";
+return;
+}
+
+result = Number(result)
+.toLocaleString(
+"en-US",
+{
+maximumFractionDigits:15
+}
+);
+
+}
+
+display.value = result;
+
+saveHistory(
+expression,
+result
+);
+
+}catch(error){
+
+display.value = "Error";
+
+}
+
+}
+
+/* Keyboard Support */
+
+document.addEventListener(
+"keydown",
+function(e){
+
+if(
+(e.key >= "0" &&
+e.key <= "9")
+||
+[
+"+",
+"-",
+"*",
+"/",
+".",
+"(",
+")"
+].includes(e.key)
+){
+
+appendValue(e.key);
+
+}
+
+if(e.key==="Enter"){
+
+calculate();
+
+}
+
+if(e.key==="Backspace"){
+
+display.value =
+display.value.slice(0,-1);
+
+}
+
+if(e.key==="Escape"){
+
+clearDisplay();
+
+}
+
+}
+);
+
+/* Welcome */
+
+window.onload = () => {
+display.value = "";
+};
+/* =========================
+   MEMORY SYSTEM
+========================= */
+
+let memoryValue = 0;
+
+function memoryClear(){
+
+memoryValue = 0;
+
+showToast("Memory Cleared");
+
+}
+
+function memoryRecall(){
+
+display.value += memoryValue;
+
+}
+
+function memoryAdd(){
+
+let value = Number(display.value);
+
+if(!isNaN(value)){
+
+memoryValue += value;
+
+showToast("Added To Memory");
+
+}
+
+}
+
+function memorySubtract(){
+
+let value = Number(display.value);
+
+if(!isNaN(value)){
+
+memoryValue -= value;
+
+showToast("Subtracted From Memory");
+
+}
+
+}
+
+/* =========================
+   COPY RESULT
+========================= */
+
+async function copyResult(){
+
+try{
+
+await navigator.clipboard.writeText(
+display.value
+);
+
+showToast("Copied");
+
+}catch{
+
+showToast("Copy Failed");
+
+}
+
+}
+
+/* =========================
+   TOAST MESSAGE
+========================= */
+
+function showToast(text){
+
+let toast =
+document.createElement("div");
+
+toast.className =
+"copy-toast";
+
+toast.innerText =
+text;
+
+document.body.appendChild(toast);
+
+setTimeout(()=>{
+
+toast.remove();
+
+},2000);
+
+}
+
+/* =========================
+   HISTORY CLICK REUSE
+========================= */
+
+historyList.addEventListener(
+"click",
+function(e){
+
+let txt =
+e.target.innerText;
+
+if(!txt.includes("="))
+return;
+
+let expression =
+txt.split("=")[0].trim();
+
+display.value =
+expression;
+
+}
+);
+
+/* =========================
+   THEME SWITCH
+========================= */
+
+let darkMode = true;
+
+function toggleTheme(){
+
+if(darkMode){
+
+document.body.style.background =
+"linear-gradient(135deg,#f5f5f5,#d9d9d9)";
+
+document.querySelector(".calculator")
+.style.background =
+"rgba(255,255,255,.9)";
+
+darkMode = false;
+
+showToast("Light Mode");
+
+}else{
+
+document.body.style.background =
+"radial-gradient(circle at top left,#202020,#050505 60%)";
+
+document.querySelector(".calculator")
+.style.background =
+"rgba(20,20,20,.9)";
+
+darkMode = true;
+
+showToast("Dark Mode");
+
+}
+
+}
+
+/* =========================
+   DOUBLE TAP AC
+========================= */
+
+let lastTap = 0;
+
+function clearDisplay(){
+
+const now = Date.now();
+
+if(now - lastTap < 500){
+
+calculationHistory = [];
+
+renderHistory();
+
+showToast("History Cleared");
+
+}
+
+lastTap = now;
+
+display.value = "";
+
+historyBox.innerHTML = "";
+
+}
+
+/* =========================
+   AUTO SAVE HISTORY
+========================= */
+
+window.addEventListener(
+"beforeunload",
+function(){
+
+localStorage.setItem(
+"calcHistory",
+JSON.stringify(
+calculationHistory
+)
+);
+
+}
+);
+
+window.addEventListener(
+"load",
+function(){
+
+let saved =
+localStorage.getItem(
+"calcHistory"
+);
+
+if(saved){
+
+calculationHistory =
+JSON.parse(saved);
+
+renderHistory();
+
+}
+
+}
+);
+
+</script>
+</body>
+</html>
